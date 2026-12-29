@@ -350,6 +350,7 @@ end
 GLib.Transfers.RegisterHandler ("GLib.LuaPack",
 	function (userId, data)
 		if SERVER and not IsUserIdSuperAdmin (userId) then return end
+		if CLIENT and userId ~= GLib.GetServerId () then return end
 		
 		local inBuffer = GLib.StringInBuffer (data)
 		local executionTarget = inBuffer:String ()
@@ -362,6 +363,11 @@ GLib.Transfers.RegisterHandler ("GLib.LuaPack",
 
 GLib.Transfers.RegisterInitialPacketHandler ("GLib.LuaPack",
 	function (userId, data)
+		if CLIENT and userId ~= GLib.GetServerId () then
+			print ("GLib.Loader : Rejecting lua pack from non-server source " .. tostring (userId) .. ".")
+			return false
+		end
+
 		if SERVER and not IsUserIdSuperAdmin (userId) then
 			local inBuffer = GLib.StringInBuffer (data)
 			local executionTarget = inBuffer:String ()

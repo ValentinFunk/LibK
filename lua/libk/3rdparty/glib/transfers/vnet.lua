@@ -394,7 +394,7 @@ do
 		end
 
 		readNodes = function(len)
-			local includeServer = false
+			-- Only the server may choose client recipients.
 			local targets = {}
 
 			repeat
@@ -402,8 +402,6 @@ do
 
 				if val == NODE_SERVER then
 					targets[#targets+1] = true
-				elseif val ~= NODE_STOP then
-					targets[#targets+1] = Entity(val)
 				end
 
 				len = len - 1
@@ -614,6 +612,10 @@ do
 
 		fracStart = function(id, pcktype, payload, compressed, size, nodes, ply)
 			local ind = ply:EntIndex()
+			if #nodes == 0 then
+				enqueueMisc(ind, TYPE_FRAG_CANCEL_YOURS, id)
+				return
+			end
 
 			if buffer_incoming[ind][id] then
 				enqueueMisc(ind, TYPE_FRAG_CANCEL_YOURS, id)
@@ -1529,6 +1531,7 @@ end
 local wall = {}
 
 post = function(pck)
+	if CLIENT and pck.Nodes ~= true then return end
 	wall[#wall+1] = pck
 end
 
